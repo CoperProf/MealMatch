@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.MealMatch" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/mm_background_dark</item>
+    </style>
+
+    <style name="Theme.MealMatch.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/mm_background_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.MealMatch</item>
+    </style>
+
+</resources>
