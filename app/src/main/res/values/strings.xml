@@ -1,3 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MealMatch</string>
+
+    <!-- Navigation (D-084) -->
+    <string name="tab_home">Home</string>
+    <string name="tab_favorites">Favorites</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Accueil : microcopy de la phase 3, section 6 -->
+    <string name="home_title">What\'s in your kitchen?</string>
+    <string name="home_subtitle">Add what you have and we\'ll find recipes you can cook.</string>
+    <string name="home_empty_help">Add at least one ingredient to search.</string>
+    <string name="home_staples_note">We assume you always have water, salt, pepper and cooking oil.</string>
+    <string name="home_find_recipes">Find recipes</string>
+
+    <string name="input_label">Add an ingredient</string>
+    <string name="input_help">Up to %1$d ingredients</string>
+    <string name="action_add">Add</string>
+    <string name="home_quick_add">Quick add</string>
+    <string name="home_quick_add_more">Show more</string>
+    <string name="home_quick_add_less">Show less</string>
+    <string name="home_your_ingredients">Your ingredients</string>
+    <string name="home_ingredient_count">%1$d / %2$d</string>
+    <string name="home_list_empty">Nothing yet. Add your first one.</string>
+    <string name="remove_ingredient_description">Remove %1$s</string>
+
+    <!-- Accueil : retours du champ de saisie (phase 3, 5.4 ; format et catalogue à rédiger, B-06) -->
+    <string name="input_error_unknown">We don\'t know “%1$s”. Check the spelling or try another word.</string>
+    <string name="input_error_duplicate">%1$s is already in your list.</string>
+    <string name="input_error_limit">You\'ve reached the limit of %1$d ingredients.</string>
+    <string name="input_error_format">Lorem ipsum dolor sit amet, sed do eiusmod.</string>
+    <string name="catalog_error">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</string>
+
+    <!-- Résultats -->
+    <string name="results_title">Recipes</string>
+    <string name="results_based_on">Based on: %1$s</string>
+    <string name="action_edit">Edit</string>
+    <plurals name="results_count">
+        <item quantity="one">%1$d recipe · Sorted by best match</item>
+        <item quantity="other">%1$d recipes · Sorted by best match</item>
+    </plurals>
+    <string name="filter_category">Category</string>
+    <string name="filter_min_match">Min. match</string>
+    <string name="filter_any">Any</string>
+    <string name="filter_percent">%1$d%%</string>
+    <string name="filter_min_percent">Min. %1$d%%</string>
+    <string name="filter_remove_description">Remove filter %1$s</string>
+    <plurals name="results_loading">
+        <item quantity="one">Searching recipes for %1$d ingredient…</item>
+        <item quantity="other">Searching recipes for %1$d ingredients…</item>
+    </plurals>
+    <string name="results_loading_long">This is taking longer than expected.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="results_error_service">We couldn\'t load recipes right now. This isn\'t caused by your input. Please try again in a moment.</string>
+    <string name="results_error_no_connection">No internet connection. Check your connection and try again. Your favorites are still available.</string>
+    <string name="results_empty">No recipe matches your ingredients. Try removing an ingredient or adding different ones.</string>
+    <string name="results_empty_filters">No recipe matches these filters.</string>
+    <string name="results_list_changed">Your list has changed.</string>
+    <string name="results_partial">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</string>
+    <string name="results_offline">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</string>
+    <string name="action_try_again">Try again</string>
+    <string name="action_edit_ingredients">Edit ingredients</string>
+    <string name="action_view_favorites">View favorites</string>
+    <string name="action_reset_filters">Reset filters</string>
+    <string name="action_update_results">Update results</string>
+
+    <!-- Score (D-080) -->
+    <string name="score_compact">%1$d of %2$d · %3$d%%</string>
+    <string name="score_percent">%1$d%%</string>
+    <string name="score_you_have">You have %1$d of %2$d ingredients</string>
+    <string name="score_level_complete">You have everything</string>
+    <string name="score_level_almost_ready">Almost ready</string>
+    <string name="score_level_some_missing">Some ingredients missing</string>
+    <string name="score_level_many_missing">Many ingredients missing</string>
+    <string name="score_no_list">Add your ingredients to see how well this recipe matches.</string>
+    <string name="score_unavailable">Score unavailable for this recipe.</string>
+    <string name="score_help_title">How is the score calculated?</string>
+    <string name="score_help_body" formatted="false">The score is the share of a recipe\'s ingredients that you already have. Example: a recipe needs lemon, sugar, mint, cream and ice. You have lemon, sugar and mint: that\'s 3 of 5, or 60%. Water, salt, pepper and oil are always counted as available.</string>
+    <string name="action_got_it">Got it</string>
+    <string name="action_go_home">Go to Home</string>
+
+    <!-- Détail -->
+    <string name="detail_title">Recipe</string>
+    <string name="detail_ingredients">Ingredients</string>
+    <string name="detail_group_owned">You have (%1$d)</string>
+    <string name="detail_group_assumed">Assumed in your kitchen (%1$d)</string>
+    <string name="detail_group_missing">You\'re missing (%1$d)</string>
+    <string name="detail_instructions">Instructions</string>
+    <string name="detail_error">This recipe couldn\'t be displayed.</string>
+    <string name="detail_no_instructions">No instructions available.</string>
+    <string name="detail_allergy_note">Always check the ingredients if you have allergies.</string>
+    <string name="detail_credit">Recipe data and imagery: TheMealDB</string>
+    <string name="action_back">Back</string>
+
+    <!-- Favoris (D-081, Q-072, Q-083) -->
+    <plurals name="favorites_count">
+        <item quantity="one">%1$d saved recipe</item>
+        <item quantity="other">%1$d saved recipes</item>
+    </plurals>
+    <string name="favorite_add_description">Add to favorites</string>
+    <string name="favorite_remove_description">Remove from favorites</string>
+    <string name="action_undo">Undo</string>
+    <string name="favorites_empty">You don\'t have any favorites yet. Tap the heart on a recipe to find it here.</string>
+    <string name="favorite_added">Added to favorites.</string>
+    <string name="favorite_removed">Removed from favorites.</string>
+    <string name="favorite_save_failed">We couldn\'t save this recipe. Please try again.</string>
+    <string name="favorite_remove_failed">We couldn\'t remove this recipe. Please try again.</string>
+    <string name="favorite_remove_title">Remove from favorites?</string>
+    <string name="favorite_remove_body">%1$s will be removed from your favorites.</string>
+    <string name="action_remove">Remove</string>
+
+    <!-- Paramètres (B-08 : clair et sombre seulement) -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_note">The theme changes immediately.</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>

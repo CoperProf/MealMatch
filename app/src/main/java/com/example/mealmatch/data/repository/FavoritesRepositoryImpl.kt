@@ -1,0 +1,74 @@
+package com.example.mealmatch.data.repository
+
+import android.util.Log
+import com.example.mealmatch.BuildConfig
+import com.example.mealmatch.data.local.dao.FavoriteMealDao
+import com.example.mealmatch.data.local.mapper.toDomain
+import com.example.mealmatch.data.local.mapper.toEntity
+import com.example.mealmatch.domain.model.FavoriteMeal
+import com.example.mealmatch.domain.model.Meal
+import com.example.mealmatch.domain.repository.FavoritesRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+
+/** Favoris dans Room. Les échecs ne font jamais planter l'application (phase 7, 8.7). */
+class FavoritesRepositoryImpl(
+    private val dao: FavoriteMealDao
+) : FavoritesRepository {
+
+    override fun observeFavorites(): Flow<List<FavoriteMeal>> =
+        dao.observeAll()
+            .map { rows -> rows.map { it.toDomain() } }
+            .catch { error ->
+                log("Favorites read failed", error)
+                emit(emptyList())
+            }
+
+    override fun observeFavoriteIds(): Flow<Set<String>> =
+        dao.observeIds()
+            .map { ids -> ids.toSet() }
+            .catch { error ->
+                log("Favorite ids read failed", error)
+                emit(emptySet())
+            }
+
+    override suspend fun getFavorite(mealId: String): FavoriteMeal? =
+        safely { dao.getById(mealId)?.toDomain() }
+
+    // Écritures non annulables : quitter l'écran juste après le toucher ne perd pas l'action.
+    override suspend fun add(meal: Meal, savedAt: Long): Boolean = withContext(NonCancellable) {
+        safely {
+            dao.insertFavorite(FavoriteMeal(meal = meal, savedAt = savedAt).toEntity())
+            true
+        } ?: false
+    }
+
+    override suspend fun remove(mealId: String): Boolean = withContext(NonCancellable) {
+        safely {
+            dao.deleteById(mealId)
+            true
+        } ?: false
+    }
+
+    private suspend fun <T> safely(block: suspend () -> T): T? =
+        try {
+            block()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            log("Favorites operation failed", error)
+            null
+        }
+
+    private fun log(message: String, error: Throwable) {
+        if (BuildConfig.DEBUG) Log.w(TAG, message, error)
+    }
+
+    private companion object {
+        const val TAG = "FavoritesRepository"
+    }
+}
