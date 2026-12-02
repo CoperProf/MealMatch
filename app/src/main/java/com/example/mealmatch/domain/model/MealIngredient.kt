@@ -1,9 +1,7 @@
 package com.example.mealmatch.domain.model
 
+/** Une ligne de recette : un ingrédient et sa quantité telle que la source la donne. */
 data class MealIngredient(
-    val name: String,
+    val ingredient: Ingredient,
     val measure: String
-) {
-    val imageUrl: String
-        get() = "https://www.themealdb.com/images/ingredients/${name.trim().replace(" ", "%20")}-Small.png"
-}
+)

@@ -1,23 +1,20 @@
 package com.example.mealmatch.domain.model
 
+/**
+ * Une recette complète, immuable (phase 5, section 3.1).
+ * Ne connaît ni le score, ni le statut de favori, ni la base, ni le réseau.
+ */
 data class Meal(
     val id: String,
     val name: String,
     val category: String?,
-    val area: String?,
+    val origin: String?,
     val instructions: String,
-    val thumbnailUrl: String,
-    val tags: List<String>,
-    val youtubeUrl: String?,
-    val sourceUrl: String?,
+    val thumbnailUrl: String?,
     val ingredients: List<MealIngredient>
 ) {
-    val instructionSteps: List<String>
-        get() = instructions
-            .split("\r\n", "\n")
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && !it.matches(Regex("""^(step\s*)?\d+[.:]?$""", RegexOption.IGNORE_CASE)) }
-
-    val ingredientCount: Int
-        get() = ingredients.size
+    companion object {
+        /** RM-04 : une recette contient au plus 20 lignes d'ingrédients. */
+        const val MAX_INGREDIENT_LINES = 20
+    }
 }
