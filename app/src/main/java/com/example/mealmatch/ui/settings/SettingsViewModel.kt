@@ -9,12 +9,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-/** Deux états seulement : thème pas encore lu, ou choix affiché (phase 8, 7). */
+/** Deux états seulement : thème pas encore lu, ou choix affiché. */
 sealed interface SettingsUiState {
+    /** Préférences pas encore lues. */
     data object Loading : SettingsUiState
+    /** Thème actuellement choisi. */
     data class Success(val themeMode: ThemeMode) : SettingsUiState
 }
 
+/** ViewModel des paramètres : lit et modifie le thème. */
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
@@ -27,6 +30,7 @@ class SettingsViewModel(
             initialValue = SettingsUiState.Loading
         )
 
+    /** Enregistre le thème choisi ; toute l'application change aussitôt. */
     fun onThemeSelected(mode: ThemeMode) = settingsRepository.setThemeMode(mode)
 
     private companion object {

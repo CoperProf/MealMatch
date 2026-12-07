@@ -7,7 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** RM-14 et catalogue regroupé par clé (Q-068). */
+/** Ajout et retrait d'ingrédients (doublons, inconnus, limite) et catalogue regroupé par clé. */
 class SelectedIngredientsTest {
 
     private val catalog = IngredientCatalog(listOf("Eggs", "Egg", "Flour", "Chicken Breast", "Chicken Breasts"))

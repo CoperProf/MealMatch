@@ -17,13 +17,14 @@ import com.example.mealmatch.ui.theme.MealMatchTheme
 /** Seule activité : applique le thème et accueille la navigation. Aucune logique métier ici. */
 class MainActivity : ComponentActivity() {
 
+    /** Affiche l'interface Compose dans le thème choisi par l'utilisateur. */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as MealMatchApp).container
 
         setContent {
-            // Q-082, option A : rien n'est dessiné tant que le thème n'a pas été lu.
+            // Rien n'est dessiné tant que le thème n'a pas été lu : évite un flash du mauvais thème au démarrage.
             val settings: UserSettings? by container.settingsRepository.settings
                 .collectAsStateWithLifecycle(initialValue = null)
 
@@ -36,7 +37,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Les icônes des barres système suivent le thème de l'application, pas celui du téléphone (B-08). */
+    /** Les icônes des barres système suivent le thème de l'application, pas celui du téléphone. */
     private fun applySystemBars(themeMode: ThemeMode) {
         val isDark = themeMode == ThemeMode.DARK
         enableEdgeToEdge(

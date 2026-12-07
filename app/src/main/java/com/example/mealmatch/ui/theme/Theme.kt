@@ -110,7 +110,7 @@ object MealMatchTheme {
         @Composable get() = LocalSuccessColors.current
 }
 
-/** Thème résolu au sommet de l'interface (phase 4, 4.6) : clair ou sombre, choisi dans Settings (B-08). */
+/** Thème Material 3 appliqué à toute l'interface : clair ou sombre selon le choix fait dans Settings. */
 @Composable
 fun MealMatchTheme(
     themeMode: ThemeMode,

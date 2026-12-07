@@ -48,7 +48,7 @@ android {
 }
 
 room {
-    // Schémas exportés et archivés avec le code (phase 7, section 6).
+    // Schémas exportés et archivés avec le code pour pouvoir écrire et tester les migrations de Room.
     schemaDirectory("$projectDir/schemas")
 }
 

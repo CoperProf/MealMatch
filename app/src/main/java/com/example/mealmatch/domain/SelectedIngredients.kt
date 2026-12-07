@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** Résultat d'un ajout d'ingrédient (RM-14, B-10). */
+/** Résultat d'une tentative d'ajout : l'écran affiche un message différent selon le cas. */
 sealed interface AddIngredientResult {
     data class Added(val ingredient: Ingredient) : AddIngredientResult
     data object Blank : AddIngredientResult
@@ -18,8 +18,11 @@ sealed interface AddIngredientResult {
 }
 
 /**
- * Liste des ingrédients de l'utilisateur (D-100) : objet en mémoire, partagé entre
- * Accueil, Résultats et Détail, exposé en flux. Vidée à la fermeture de l'application (D-082).
+ * Liste des ingrédients que l'utilisateur possède.
+ *
+ * Une seule instance existe pour toute l'application : l'Accueil la modifie, les Résultats et le Détail
+ * la lisent pour calculer les scores. Elle est exposée en StateFlow, donc chaque écran se met à jour
+ * dès qu'elle change. Elle reste en mémoire et se vide quand l'application est fermée.
  */
 class SelectedIngredients {
 
@@ -27,8 +30,9 @@ class SelectedIngredients {
     val items: StateFlow<List<Ingredient>> = _items.asStateFlow()
 
     /**
-     * Ajout d'un texte saisi. Refusé s'il est vide, si sa clé n'a pas le bon format (B-10),
-     * s'il est inconnu du catalogue (D-079), en double ou au-delà de 20 (D-078).
+     * Ajoute un ingrédient tapé par l'utilisateur. Les vérifications se font dans cet ordre :
+     * texte vide, format de la clé, ingrédient connu du catalogue, doublon, puis limite de 20.
+     * L'ingrédient ajouté prend le nom du catalogue (« eggs » devient « Egg »).
      */
     fun add(input: String, catalog: IngredientCatalog): AddIngredientResult {
         if (input.isBlank()) return AddIngredientResult.Blank
@@ -37,7 +41,10 @@ class SelectedIngredients {
         return add(ingredient)
     }
 
-    /** Ajout d'un ingrédient déjà reconnu (suggestion ou raccourci). */
+    /**
+     * Ajoute un ingrédient déjà reconnu (suggestion ou raccourci touché).
+     * La vérification et l'ajout se font dans un seul update, pour rester justes même en cas d'appels rapprochés.
+     */
     fun add(ingredient: Ingredient): AddIngredientResult {
         var result: AddIngredientResult = AddIngredientResult.Added(ingredient)
         _items.update { current ->
@@ -59,16 +66,18 @@ class SelectedIngredients {
         return result
     }
 
+    /** Retire un ingrédient de la liste ; ne fait rien s'il n'y est pas. */
     fun remove(ingredient: Ingredient) {
         _items.update { current -> current - ingredient }
     }
 
+    /** Vide toute la liste. */
     fun clear() {
         _items.value = emptyList()
     }
 
     companion object {
-        /** D-078 : de 1 à 20 ingrédients. */
+        /** Nombre maximal d'ingrédients : au-delà, la recherche demanderait trop d'appels réseau. */
         const val MAX_INGREDIENTS = 20
     }
 }

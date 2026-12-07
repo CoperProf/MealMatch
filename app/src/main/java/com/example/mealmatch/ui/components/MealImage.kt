@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.mealmatch.R
 
-/** Tailles proposées par TheMealDB, en suffixe de l'adresse (phase 6, 2.7). */
+/** Tailles d'image proposées par TheMealDB, ajoutées en suffixe de l'adresse (/medium, /large). */
 enum class MealImageSize(val suffix: String) {
     THUMBNAIL("/medium"),
     LARGE("/large")
@@ -23,7 +23,7 @@ enum class MealImageSize(val suffix: String) {
 
 /**
  * Image d'une recette, recadrée au centre. Le visuel de remplacement reste dessous :
- * il est visible pendant le chargement, sans connexion ou si l'image n'existe pas (D-067).
+ * il est visible pendant le chargement, sans connexion ou si l'image n'existe pas.
  * L'image est décorative : le titre est toujours écrit à côté.
  */
 @Composable

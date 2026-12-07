@@ -9,7 +9,7 @@ import com.example.mealmatch.domain.model.MealIngredient
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Tests de conversion de la phase 7, section 10 : aller-retour et tri par position. */
+/** Conversion des favoris entre domaine et base : aller-retour sans perte et tri des ingrédients par position. */
 class FavoriteMealMapperTest {
 
     private fun meal(lines: List<MealIngredient>, category: String? = "Chicken") = Meal(

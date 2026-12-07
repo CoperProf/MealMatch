@@ -28,7 +28,7 @@ private val ThumbnailSize = 88.dp
 fun Meal.categoryAndOrigin(): String = listOfNotNull(category, origin).joinToString(" · ")
 
 /**
- * Carte de recette, commune à Résultats (avec score) et à Favoris (sans score, D-087).
+ * Carte de recette, commune à Résultats (avec score) et à Favoris (sans score).
  * Toute la carte ouvre le Détail ; le cœur a sa propre zone de 48 dp.
  */
 @Composable
@@ -82,7 +82,7 @@ fun RecipeCard(
     }
 }
 
-/** Carte provisoire grisée, de même forme, pendant la recherche (phase 3, 5.7). */
+/** Carte grisée de même forme, affichée pendant la recherche pour annoncer la liste à venir. */
 @Composable
 fun RecipeCardPlaceholder(modifier: Modifier = Modifier) {
     val color = MaterialTheme.colorScheme.outlineVariant

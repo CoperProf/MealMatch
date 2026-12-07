@@ -1,14 +1,18 @@
 package com.example.mealmatch.domain.model
 
-/** Filtres actifs de l'écran Résultats (D-077). Null signifie « Any ». */
+/**
+ * Filtres de l'écran Résultats. Une valeur null signifie « Any » (pas de filtre).
+ * Le filtrage se fait sur les recettes déjà chargées : il ne refait aucun appel réseau.
+ */
 data class ResultsFilter(
     val category: String? = null,
     val minScore: Int? = null
 ) {
+    /** Vrai si au moins un filtre est choisi. */
     val isActive: Boolean
         get() = category != null || minScore != null
 
-    /** RM-13 : catégorie par égalité exacte ; score minimal = pourcentage supérieur ou égal au seuil. */
+    /** Garde les recettes de la catégorie choisie dont le pourcentage atteint au moins le minimum. */
     fun apply(matches: List<MealMatch>): List<MealMatch> =
         matches.filter { match ->
             val categoryOk = category == null || match.meal.category == category
@@ -17,10 +21,10 @@ data class ResultsFilter(
         }
 
     companion object {
-        /** Valeurs du menu de score minimal, en plus de « Any » (D-103). */
+        /** Valeurs proposées dans le menu « Min. match », en plus de « Any ». */
         val MIN_SCORE_OPTIONS = listOf(40, 60, 80, 100)
 
-        /** Catégories du menu, déduites des résultats affichés (phase 4, 4.7). */
+        /** Catégories proposées dans le menu : uniquement celles présentes dans les résultats. */
         fun categoriesOf(matches: List<MealMatch>): List<String> =
             matches.mapNotNull { it.meal.category }
                 .distinct()

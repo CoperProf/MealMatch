@@ -29,12 +29,14 @@ import com.example.mealmatch.domain.model.ThemeMode
 import com.example.mealmatch.ui.components.MealMatchTopBar
 import com.example.mealmatch.ui.theme.Spacing
 
+/** Relie l'écran Paramètres à son ViewModel. */
 @Composable
 fun SettingsRoute(viewModel: SettingsViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     SettingsScreen(uiState, viewModel::onThemeSelected)
 }
 
+/** Écran Paramètres : choix du thème clair ou sombre. */
 @Composable
 fun SettingsScreen(uiState: SettingsUiState, onThemeSelected: (ThemeMode) -> Unit) {
     Scaffold(

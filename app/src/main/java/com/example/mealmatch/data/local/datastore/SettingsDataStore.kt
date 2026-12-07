@@ -19,12 +19,16 @@ import kotlinx.coroutines.flow.map
 import java.io.IOException
 
 /**
- * Préférences de l'utilisateur (phase 7, section 7) : une seule clé, theme_mode, stockée en texte.
- * Une seule instance par fichier, créée par le conteneur (R-53).
+ * Préférences de l'utilisateur, enregistrées avec DataStore dans le fichier « settings ».
+ * Le thème est stocké en texte (« LIGHT » ou « DARK ») sous la clé theme_mode.
+ * DataStore interdit deux instances sur le même fichier : celle-ci est créée une seule fois par le conteneur.
  */
 class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
 
-    /** Lecture continue. Une lecture impossible ne plante jamais l'application (phase 7, 7.2). */
+    /**
+     * Préférences actuelles, puis chaque changement. Si le fichier est illisible, les valeurs par défaut
+     * sont utilisées au lieu de faire planter l'application.
+     */
     val settings: Flow<UserSettings> = dataStore.data
         .catch { error ->
             if (error is IOException) {
@@ -38,7 +42,10 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
             UserSettings(themeMode = ThemeMode.fromStorage(preferences[THEME_MODE]))
         }
 
-    /** Écriture atomique. L'appelant doit utiliser un contexte lié à l'application (R-47). */
+    /**
+     * Enregistre le thème. L'écriture est atomique : le fichier n'est jamais à moitié écrit.
+     * À appeler depuis une portée liée à l'application, pour que la sauvegarde ne soit pas annulée.
+     */
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { preferences -> preferences[THEME_MODE] = mode.name }
     }
@@ -48,7 +55,10 @@ class SettingsDataStore(private val dataStore: DataStore<Preferences>) {
         const val FILE_NAME = "settings"
         private val THEME_MODE = stringPreferencesKey("theme_mode")
 
-        /** scope : portée de coroutines de l'application, jamais celle d'un écran (R-47). */
+        /**
+         * Crée l'accès au fichier.
+         * @param scope portée dans laquelle DataStore lit et écrit ; elle doit vivre aussi longtemps que l'application.
+         */
         fun create(context: Context, scope: CoroutineScope): SettingsDataStore =
             SettingsDataStore(
                 PreferenceDataStoreFactory.create(

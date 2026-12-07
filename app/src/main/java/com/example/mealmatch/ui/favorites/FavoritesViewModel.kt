@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** ViewModel de Favoris : observe la base et gère le retrait avec confirmation. */
 class FavoritesViewModel(
     private val favoritesRepository: FavoritesRepository
 ) : ViewModel() {
@@ -39,14 +40,17 @@ class FavoritesViewModel(
         initialValue = FavoritesUiState.Loading
     )
 
+    /** Cœur touché : ouvre la confirmation pour ce favori. */
     fun onRemoveClick(favorite: FavoriteMeal) {
         pendingRemoval.value = favorite
     }
 
+    /** Ferme la confirmation sans rien retirer. */
     fun onDismissRemoval() {
         pendingRemoval.value = null
     }
 
+    /** Retrait confirmé : supprime le favori et affiche un message. */
     fun onConfirmRemoval() {
         val favorite = pendingRemoval.value ?: return
         pendingRemoval.value = null
@@ -56,6 +60,7 @@ class FavoritesViewModel(
         }
     }
 
+    /** Appelé par l'écran une fois le message affiché. */
     fun onMessageShown() {
         _message.value = null
     }

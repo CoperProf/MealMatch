@@ -13,13 +13,13 @@ import com.example.mealmatch.R
 import com.example.mealmatch.domain.model.FavoriteMeal
 
 /**
- * Message à usage unique (phase 8, 8.1) : il fait partie de l'état de l'écran, est affiché une fois,
- * puis effacé par le ViewModel (RE-15).
+ * Message court à usage unique (snackbar) : il fait partie de l'état de l'écran, est affiché une fois,
+ * puis effacé par le ViewModel quand l'écran signale qu'il l'a montré.
  * Ce n'est pas une data class : deux messages identiques à la suite doivent s'afficher tous les deux.
  */
 class UserMessage(
     @param:StringRes val textRes: Int,
-    /** Favori à rétablir si l'utilisateur touche « Undo » (Q-087) ; null : pas de bouton. */
+    /** Favori à rétablir si l'utilisateur touche « Undo » ; null : pas de bouton. */
     val undo: FavoriteMeal? = null
 )
 

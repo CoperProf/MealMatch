@@ -67,6 +67,7 @@ import com.example.mealmatch.ui.theme.InstructionsTextStyle
 import com.example.mealmatch.ui.theme.MealMatchTheme
 import com.example.mealmatch.ui.theme.Spacing
 
+/** Relie l'écran Détail à son ViewModel : lit l'état et transmet les actions. */
 @Composable
 fun DetailRoute(viewModel: DetailViewModel, onBack: () -> Unit, onGoHome: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -83,7 +84,7 @@ fun DetailRoute(viewModel: DetailViewModel, onBack: () -> Unit, onGoHome: () -> 
     )
 }
 
-/** L'écran reste allumé pendant la lecture d'une recette (D-092). */
+/** Garde l'écran allumé tant que la recette est affichée, pour cuisiner sans toucher le téléphone. */
 @Composable
 private fun KeepScreenOn() {
     val view = LocalView.current
@@ -93,6 +94,7 @@ private fun KeepScreenOn() {
     }
 }
 
+/** Écran Détail sans ViewModel, piloté uniquement par son état (testable et prévisualisable). */
 @Composable
 fun DetailScreen(
     uiState: DetailUiState,
@@ -145,7 +147,7 @@ fun DetailScreen(
     }
 }
 
-/** Le score et les ingrédients viennent avant les instructions (phase 3, 7.3). */
+/** Contenu de la recette : image, titre, score, ingrédients, puis instructions et notes. */
 @Composable
 private fun RecipeContent(state: DetailUiState.Success, onGoHome: () -> Unit, modifier: Modifier) {
     val meal = state.match.meal
@@ -174,6 +176,7 @@ private fun RecipeContent(state: DetailUiState.Success, onGoHome: () -> Unit, mo
     }
 }
 
+/** Nom de la recette, suivi de sa catégorie et de son origine. */
 @Composable
 private fun Title(meal: Meal) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -191,7 +194,7 @@ private fun Title(meal: Meal) {
     }
 }
 
-/** Étiquette non interactive : pas de contour de bouton (phase 3, 5.3). */
+/** Étiquette de catégorie ou d'origine, non interactive : elle n'a donc pas l'apparence d'un bouton. */
 @Composable
 private fun Label(text: String) {
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape) {
@@ -203,7 +206,7 @@ private fun Label(text: String) {
     }
 }
 
-/** Trois variantes : score, invitation sans liste active, score indisponible (phase 8, 5.1). */
+/** Zone du score, en trois variantes : score, invitation à saisir des ingrédients, score indisponible. */
 @Composable
 private fun ScoreSection(state: DetailUiState.Success, onGoHome: () -> Unit) {
     val score = state.match.score
@@ -217,7 +220,7 @@ private fun ScoreSection(state: DetailUiState.Success, onGoHome: () -> Unit) {
     }
 }
 
-/** Le toucher de la carte ouvre l'aide (D-080). L'aide est purement visuelle : rememberSaveable (Q-086). */
+/** Carte du score ; la toucher ouvre l'aide. L'ouverture de l'aide est gardée avec rememberSaveable (rotation). */
 @Composable
 private fun ScoreCard(score: MatchScore) {
     var isHelpOpen by rememberSaveable { mutableStateOf(false) }
@@ -243,6 +246,7 @@ private fun ScoreCard(score: MatchScore) {
     if (isHelpOpen) ScoreHelpDialog(onDismiss = { isHelpOpen = false })
 }
 
+/** Section des ingrédients : groupés par statut s'il y a une liste active, sinon dans l'ordre de la recette. */
 @Composable
 private fun IngredientsSection(state: DetailUiState.Success) {
     val lines = state.match.lines
@@ -270,7 +274,7 @@ private fun IngredientsSection(state: DetailUiState.Success) {
     }
 }
 
-/** Un groupe vide n'apparaît pas (phase 3, 8.1). Le titre du groupe dit le statut, pas seulement la couleur. */
+/** Un groupe d'ingrédients (« You have » ou « Missing ») ; un groupe vide n'apparaît pas. Le titre dit le statut, pas seulement la couleur. */
 @Composable
 private fun IngredientGroup(
     lines: List<MatchedIngredient>,
@@ -300,6 +304,7 @@ private fun IngredientGroup(
     }
 }
 
+/** Une ligne d'ingrédient : icône de statut, nom et quantité. */
 @Composable
 private fun IngredientLine(line: MealIngredient, icon: @Composable () -> Unit = {}) {
     Row(
@@ -325,6 +330,7 @@ private fun IngredientLine(line: MealIngredient, icon: @Composable () -> Unit = 
     }
 }
 
+/** Instructions de préparation, affichées telles que fournies par TheMealDB. */
 @Composable
 private fun InstructionsSection(instructions: String) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -336,6 +342,7 @@ private fun InstructionsSection(instructions: String) {
     }
 }
 
+/** Rappel sur les allergènes et mention de la source des données. */
 @Composable
 private fun Notes() {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -361,6 +368,7 @@ private fun Notes() {
     }
 }
 
+/** Titre de section, annoncé comme titre aux lecteurs d'écran. */
 @Composable
 private fun SectionTitle(@StringRes titleRes: Int) {
     Text(

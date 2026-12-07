@@ -18,7 +18,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Détail : ne reçoit que l'identifiant et retrouve lui-même la recette (phase 4, 3.4). */
+/**
+ * ViewModel du Détail : reçoit seulement l'identifiant de la recette, la charge (cache, favoris ou
+ * TheMealDB), calcule son score avec la liste actuelle et gère le cœur.
+ */
 class DetailViewModel(
     private val mealId: String,
     private val mealRepository: MealRepository,
@@ -26,9 +29,15 @@ class DetailViewModel(
     selectedIngredients: SelectedIngredients
 ) : ViewModel() {
 
+    /** Avancement du chargement de la recette, avant le calcul du score. */
     private sealed interface LoadState {
+        /** Chargement en cours. */
         data object Loading : LoadState
+
+        /** Recette obtenue ; le score est calculé à part. */
         data class Loaded(val meal: Meal) : LoadState
+
+        /** Recette introuvable ou erreur. */
         data class Failed(val error: DetailError) : LoadState
     }
 
@@ -40,7 +49,7 @@ class DetailViewModel(
         loadMeal()
     }
 
-    // Le score est recalculé dès que la liste d'ingrédients change (RE-14).
+    // Le score est recalculé dès que la liste d'ingrédients change.
     val uiState: StateFlow<DetailUiState> = combine(
         load,
         favoritesRepository.observeFavoriteIds(),
@@ -79,7 +88,7 @@ class DetailViewModel(
         }
     }
 
-    /** Cœur vide : ajout immédiat. Cœur plein : demande de confirmation (D-081). */
+    /** Cœur vide : ajout immédiat. Cœur plein : demande de confirmation. */
     fun onFavoriteClick() {
         val state = uiState.value as? DetailUiState.Success ?: return
         if (state.isFavorite) {
@@ -92,6 +101,7 @@ class DetailViewModel(
         }
     }
 
+    /** Retrait confirmé : supprime le favori et affiche un message. */
     fun onConfirmRemoval() {
         isConfirmingRemoval.value = false
         viewModelScope.launch {
@@ -100,10 +110,12 @@ class DetailViewModel(
         }
     }
 
+    /** Ferme la confirmation sans rien retirer. */
     fun onDismissRemoval() {
         isConfirmingRemoval.value = false
     }
 
+    /** Appelé par l'écran une fois le message affiché, pour ne pas le montrer deux fois. */
     fun onMessageShown() {
         message.value = null
     }

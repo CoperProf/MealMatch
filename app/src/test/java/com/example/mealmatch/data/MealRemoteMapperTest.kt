@@ -13,7 +13,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Lecture des réponses de TheMealDB (phase 6, sections 3 et 4), sur des extraits du format réel. */
+/** Lecture des réponses de TheMealDB, sur des extraits du format réel. */
 class MealRemoteMapperTest {
 
     private val json = NetworkModule.json

@@ -26,7 +26,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Transitions de Détail, Favoris et Paramètres (phase 8, 5 à 7). */
+/** Transitions de Détail, Favoris et Paramètres : chargement, score, favoris et thème. */
 class DetailFavoritesSettingsViewModelTest {
 
     @get:Rule

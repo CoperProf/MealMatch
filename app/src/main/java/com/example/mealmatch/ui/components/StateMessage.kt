@@ -25,7 +25,7 @@ import com.example.mealmatch.ui.theme.Spacing
 /** Bouton d'un message d'état : un texte et ce qu'il fait. */
 data class StateAction(val label: String, val onClick: () -> Unit)
 
-/** Composant unique des états vides, d'erreur et hors connexion (phase 3, 5.7 et 5.10). */
+/** Message centré (icône, titre, texte, actions) pour tous les états vides, d'erreur et hors connexion. */
 @Composable
 fun StateMessage(
     @DrawableRes iconRes: Int,

@@ -6,13 +6,16 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Les formes possibles du champ « meals » (phase 6, 3.5). */
+/**
+ * Interprétation du champ « meals » des réponses de TheMealDB, qui peut prendre plusieurs formes :
+ * une liste de recettes, null, un texte ou un objet selon la requête et le niveau d'accès.
+ */
 sealed interface MealsPayload {
 
     /** Liste avec au moins un élément. */
     data class Items(val meals: List<JsonObject>) : MealsPayload
 
-    /** null, liste vide ou texte : aucune donnée (Q-074). */
+    /** null, liste vide ou texte : aucune recette trouvée. */
     data object NoData : MealsPayload
 
     /** Objet : message de niveau d'accès, traité comme une erreur du service. */
@@ -21,6 +24,7 @@ sealed interface MealsPayload {
     companion object {
         private const val MEALS_FIELD = "meals"
 
+        /** Classe la réponse dans l'une des trois formes ci-dessus. */
         fun from(response: JsonObject): MealsPayload =
             when (val meals: JsonElement? = response[MEALS_FIELD]) {
                 null, JsonNull -> NoData

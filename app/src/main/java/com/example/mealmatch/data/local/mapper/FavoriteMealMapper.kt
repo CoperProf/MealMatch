@@ -8,7 +8,7 @@ import com.example.mealmatch.domain.model.Ingredient
 import com.example.mealmatch.domain.model.Meal
 import com.example.mealmatch.domain.model.MealIngredient
 
-/** Domaine vers base : une recette et une ligne par ingrédient, numérotées dans l'ordre (phase 7, 4.1). */
+/** Convertit un favori du domaine en lignes de base : la recette, puis une ligne numérotée par ingrédient. */
 fun FavoriteMeal.toEntity(): FavoriteMealWithIngredients =
     FavoriteMealWithIngredients(
         meal = FavoriteMealEntity(
@@ -31,8 +31,9 @@ fun FavoriteMeal.toEntity(): FavoriteMealWithIngredients =
     )
 
 /**
- * Base vers domaine : lignes triées par position (R-50), Ingredient reconstruit,
- * donc clé de correspondance recalculée avec la règle en vigueur.
+ * Convertit les lignes de base en favori du domaine.
+ * Les ingrédients sont triés par position, et leur clé est recalculée : si la règle de calcul change
+ * dans une nouvelle version, les anciens favoris en profitent aussi.
  */
 fun FavoriteMealWithIngredients.toDomain(): FavoriteMeal =
     FavoriteMeal(

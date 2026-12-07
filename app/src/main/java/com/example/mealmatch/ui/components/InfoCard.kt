@@ -18,7 +18,7 @@ import androidx.compose.ui.res.painterResource
 import com.example.mealmatch.R
 import com.example.mealmatch.ui.theme.Spacing
 
-/** Carte d'information : bannières de Résultats et invitation du Détail (phase 3, 5.2 et 5.7). */
+/** Carte d'information avec une icône, un texte et un bouton facultatif : bannières de Résultats, invitation du Détail. */
 @Composable
 fun InfoCard(
     text: String,

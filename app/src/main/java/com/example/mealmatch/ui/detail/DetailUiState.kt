@@ -3,16 +3,18 @@ package com.example.mealmatch.ui.detail
 import com.example.mealmatch.domain.model.MealMatch
 import com.example.mealmatch.ui.components.UserMessage
 
+/** Raisons pour lesquelles une recette n'a pas pu être affichée. */
 enum class DetailError { NOT_FOUND, NO_CONNECTION, SERVICE }
 
-/** États exclusifs du Détail (phase 8, 5). Pas d'état vide : les replis sont dans Success. */
+/** États possibles de l'écran Détail ; un seul à la fois. */
 sealed interface DetailUiState {
 
+    /** Recette en cours de chargement. */
     data object Loading : DetailUiState
 
     /**
      * hasActiveList : false si aucun ingrédient n'est saisi ; l'écran invite alors à en ajouter
-     * au lieu d'afficher un score (D-087).
+     * au lieu d'afficher un score.
      */
     data class Success(
         val match: MealMatch,
@@ -22,5 +24,6 @@ sealed interface DetailUiState {
         val message: UserMessage?
     ) : DetailUiState
 
+    /** Recette introuvable ou chargement impossible. */
     data class Error(val error: DetailError) : DetailUiState
 }

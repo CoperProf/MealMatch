@@ -5,22 +5,24 @@ import com.example.mealmatch.domain.model.MealMatch
 import com.example.mealmatch.domain.model.ResultsFilter
 import com.example.mealmatch.ui.components.UserMessage
 
+/** Raisons d'une liste vide ; chacune a son message et ses actions. */
 enum class EmptyReason {
-    /** Liste perdue après la mort du processus (R-33). */
+    /** Aucun ingrédient (par exemple liste perdue après la fermeture de l'application par le système). */
     NO_INGREDIENTS,
     NO_MATCH,
     NO_MATCH_WITH_FILTERS,
 
-    /** Sans connexion, et aucun favori ne correspond (B-09). */
+    /** Sans connexion, et aucun favori ne contient ces ingrédients. */
     NO_MATCH_OFFLINE
 }
 
-/** Les quatre états exclusifs de Résultats (phase 8, 4). */
+/** États possibles de l'écran Résultats ; un seul à la fois. */
 sealed interface ResultsUiState {
 
-    /** isLong : plus de 10 secondes d'attente, l'écran propose Cancel (RE-09). */
+    /** isLong : plus de 10 secondes d'attente, l'écran propose d'annuler. */
     data class Loading(val ingredientCount: Int, val isLong: Boolean = false) : ResultsUiState
 
+    /** Recettes trouvées, avec les informations des bannières (partiel, hors connexion, liste modifiée). */
     data class Success(
         val searched: List<Ingredient>,
         val matches: List<MealMatch>,
@@ -33,8 +35,9 @@ sealed interface ResultsUiState {
         val message: UserMessage?
     ) : ResultsUiState
 
+    /** Aucune recette à afficher. */
     data class Empty(val reason: EmptyReason) : ResultsUiState
 
-    /** Erreur du service ou inconnue ; l'absence de connexion passe par les favoris (B-09). */
+    /** Erreur du service ou inconnue. Sans connexion, on cherche dans les favoris au lieu d'afficher une erreur. */
     data object Error : ResultsUiState
 }

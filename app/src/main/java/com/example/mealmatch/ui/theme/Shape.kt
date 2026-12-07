@@ -4,7 +4,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-// Coins arrondis de la phase 3 (section 4) : champs 4 dp, cartes 12 dp, dialogues 28 dp.
+// Coins arrondis : champs 4 dp, cartes 12 dp, dialogues 28 dp.
 // Les boutons et les puces gardent l'arrondi total de Material 3.
 val Shapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),

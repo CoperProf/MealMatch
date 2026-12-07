@@ -11,7 +11,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.example.mealmatch.R
 
-/** Barre supérieure commune ; la flèche n'apparaît que si onBack est fourni (phase 3, 5.6). */
+/** Barre supérieure commune ; la flèche n'apparaît que si onBack est fourni. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MealMatchTopBar(

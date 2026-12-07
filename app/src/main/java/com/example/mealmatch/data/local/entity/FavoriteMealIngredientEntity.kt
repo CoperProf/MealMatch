@@ -5,8 +5,9 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 
 /**
- * Table favorite_meal_ingredient : une ligne par ingrédient d'une recette favorite (phase 7, 2.3).
- * Clé primaire composée (recette, position), suppression en cascade avec la recette.
+ * Table favorite_meal_ingredient : une ligne par ingrédient d'une recette favorite.
+ * La clé primaire combine la recette et la position, car un même ingrédient peut apparaître
+ * deux fois dans une recette. Supprimer la recette supprime ses lignes (cascade).
  */
 @Entity(
     tableName = "favorite_meal_ingredient",
@@ -23,7 +24,7 @@ import androidx.room.ForeignKey
 data class FavoriteMealIngredientEntity(
     @ColumnInfo(name = "meal_id")
     val mealId: String,
-    /** Rang dans la recette, de 0 à 19 : conserve l'ordre d'origine. */
+    /** Rang dans la recette, de 0 à 19 : permet de rendre les ingrédients dans l'ordre d'origine. */
     @ColumnInfo(name = "position")
     val position: Int,
     @ColumnInfo(name = "name")

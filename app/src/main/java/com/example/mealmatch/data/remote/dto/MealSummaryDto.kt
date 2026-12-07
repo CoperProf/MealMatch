@@ -4,8 +4,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Un élément de la réponse du filtre (phase 6, 3.2).
- * idMeal peut être un texte ou un nombre : il est lu comme une valeur JSON brute.
+ * Aperçu de recette renvoyé par le filtre (filter.php).
+ * idMeal est lu comme valeur JSON brute, car l'API l'envoie tantôt en texte, tantôt en nombre.
  */
 @Serializable
 data class MealSummaryDto(

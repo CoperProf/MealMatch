@@ -1,9 +1,9 @@
 package com.example.mealmatch.domain.model
 
 /**
- * Raccourcis d'ingrédients courants sur l'Accueil (D-086, liste de l'équipe, B-04).
- * « Pasta », « Bell pepper », « Bean » et « Chocolate » n'existent pas sous ce nom dans TheMealDB :
- * ils sont remplacés par leur équivalent du catalogue (Q-088). Un nom inconnu reste masqué.
+ * Ingrédients courants proposés en un toucher sur l'Accueil (« Quick add »).
+ * Certains noms usuels n'existent pas tels quels dans TheMealDB : on utilise alors l'écriture
+ * du catalogue (« Penne Pasta » plutôt que « Pasta »). Un nom absent du catalogue n'est pas affiché.
  */
 object IngredientShortcuts {
 
@@ -19,7 +19,7 @@ object IngredientShortcuts {
         "Parsley", "Basil", "Thyme", "Rosemary", "Cinnamon", "Dark Chocolate"
     )
 
-    /** Raccourcis disponibles, avec le nom du catalogue, dans l'ordre de la liste. */
+    /** Raccourcis reconnus par le catalogue, dans l'ordre de la liste, avec le nom du catalogue. */
     fun availableIn(catalog: IngredientCatalog): List<Ingredient> =
         names.mapNotNull { catalog.find(it)?.ingredient }.distinct()
 }
