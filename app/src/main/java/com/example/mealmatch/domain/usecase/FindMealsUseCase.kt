@@ -19,8 +19,10 @@ import kotlinx.coroutines.sync.withPermit
 
 /**
  * Résultat d'une recherche.
- * partial : une partie des appels a échoué (phase 6, 7.3).
- * offline : pas de connexion, résultats cherchés dans les favoris enregistrés (décision B-09).
+ *
+ * @property matches recettes triées, avec leur score
+ * @property partial vrai si une partie des appels a échoué : la liste peut être incomplète
+ * @property offline vrai si la connexion manquait et que la recherche s'est faite dans les favoris
  */
 data class MealSearchResult(
     val matches: List<MealMatch>,
@@ -29,13 +31,17 @@ data class MealSearchResult(
 )
 
 /**
- * Le seul cas d'usage du domaine : la recherche de recettes (D-096, phase 4 section 4.2).
- * 1. un appel de filtre par variante de chaque ingrédient (le filtre multi-ingrédients est payant) ;
- * 2. fusion et comptage des présences (une fois par ingrédient) ;
- * 3. les K meilleures candidates ;
- * 4. le détail de chaque candidate ;
- * 5. score, masquage des recettes sans ingrédient saisi, tri RM-12.
- * Sans connexion, la recherche se fait dans les favoris enregistrés (B-09).
+ * Recherche les recettes réalisables avec les ingrédients de l'utilisateur.
+ *
+ * TheMealDB ne sait filtrer que par un seul ingrédient à la fois (le filtre multiple est payant).
+ * La recherche se fait donc en plusieurs étapes :
+ * 1. un appel de filtre pour chaque écriture de chaque ingrédient ;
+ * 2. fusion des réponses, en comptant pour chaque recette combien d'ingrédients saisis elle contient ;
+ * 3. sélection des recettes les plus prometteuses (25 au plus, pour limiter les appels) ;
+ * 4. chargement du détail de chacune ;
+ * 5. calcul du score, retrait des recettes sans ingrédient saisi, puis tri.
+ *
+ * Sans connexion, la recherche se fait dans les favoris enregistrés sur l'appareil.
  */
 class FindMealsUseCase(
     private val mealRepository: MealRepository,
@@ -44,16 +50,17 @@ class FindMealsUseCase(
     private val maxParallelRequests: Int = MAX_PARALLEL_REQUESTS
 ) {
 
+    /** Lance la recherche. Les appels se font en parallèle, 4 au plus en même temps. */
     suspend operator fun invoke(
         selected: List<Ingredient>,
         catalog: IngredientCatalog
     ): DataResult<MealSearchResult> = coroutineScope {
-        // RM-15 : la recherche n'a de sens qu'avec au moins un ingrédient.
+        // Sans ingrédient, il n'y a rien à chercher : on évite tout appel réseau.
         if (selected.isEmpty()) return@coroutineScope DataResult.Success(MealSearchResult(emptyList(), false))
 
         val semaphore = Semaphore(maxParallelRequests)
 
-        // Étape 1 : un appel de filtre par variante (phase 6, 4.8).
+        // Étape 1 : un appel de filtre par écriture de chaque ingrédient.
         val filterCalls = selected.flatMap { ingredient ->
             catalog.variantsOf(ingredient).map { variant -> ingredient to variant }
         }
@@ -80,7 +87,7 @@ class FindMealsUseCase(
             }
         }
 
-        // Étape 3 : les K candidates ayant le plus de présences ; égalité : ordre de la source (stable).
+        // Étape 3 : les recettes qui contiennent le plus d'ingrédients saisis ; à égalité, l'ordre de l'API est gardé.
         val candidates = firstSeenOrder.keys
             .sortedByDescending { ingredientsByMeal[it]?.size ?: 0 }
             .take(maxCandidates)
@@ -107,7 +114,7 @@ class FindMealsUseCase(
         )
     }
 
-    /** Étape 5 : score, masquage (RM-11), tri (RM-12). */
+    /** Étape 5 : score de chaque recette, retrait de celles sans ingrédient saisi, puis tri. */
     private fun scoreAndSort(meals: List<Meal>, selected: List<Ingredient>): List<MealMatch> =
         meals
             .map { ScoreCalculator.match(it, selected) }
@@ -115,8 +122,9 @@ class FindMealsUseCase(
             .sortedWith(ScoreCalculator.resultOrder)
 
     /**
-     * Échec complet : sans connexion, recherche dans les favoris enregistrés (B-09) ;
-     * pour toute autre erreur, l'erreur est renvoyée telle quelle.
+     * Appelée quand tous les appels ont échoué. Sans connexion, la recherche se fait dans les favoris :
+     * seuls ceux qui contiennent un ingrédient saisi sont gardés. Pour toute autre erreur,
+     * l'erreur est renvoyée à l'écran.
      */
     private suspend fun failureOrOffline(
         errors: List<DomainError>,
@@ -130,7 +138,7 @@ class FindMealsUseCase(
         )
     }
 
-    /** L'absence de connexion est l'information la plus utile pour l'utilisateur. */
+    /** Choisit l'erreur à montrer quand plusieurs appels ont échoué : l'absence de connexion passe en premier. */
     private fun mostRelevant(errors: List<DomainError>): DomainError = when {
         DomainError.NO_CONNECTION in errors -> DomainError.NO_CONNECTION
         DomainError.SERVICE in errors -> DomainError.SERVICE
@@ -138,10 +146,10 @@ class FindMealsUseCase(
     }
 
     companion object {
-        /** K = 25 candidates (D-098, Q-050). */
+        /** Nombre maximal de recettes dont on charge le détail : au-delà, la recherche devient trop lente. */
         const val MAX_CANDIDATES = 25
 
-        /** Requêtes simultanées au plus (phase 6, 2.6). */
+        /** Nombre maximal d'appels simultanés, pour ne pas surcharger l'API gratuite. */
         const val MAX_PARALLEL_REQUESTS = 4
     }
 }

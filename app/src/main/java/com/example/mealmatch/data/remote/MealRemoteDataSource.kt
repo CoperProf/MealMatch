@@ -16,15 +16,16 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 
 /**
- * Accès à TheMealDB : appels, lecture tolérante du champ « meals », conversion vers le domaine
- * et traduction des erreurs. Les DTO ne sortent jamais d'ici (phase 6, 8.2).
+ * Accès à TheMealDB : fait les appels, interprète le champ « meals », convertit les DTO en modèles
+ * du domaine et traduit les erreurs. Les DTO ne sortent jamais de cette classe : le reste de
+ * l'application ne dépend pas du format de l'API.
  */
 class MealRemoteDataSource(
     private val api: MealApi,
     private val json: Json
 ) {
 
-    /** Recettes contenant un nom d'ingrédient exact. Aucune donnée = liste vide (cas limite 1). */
+    /** Recettes contenant un nom d'ingrédient exact. Si l'API ne renvoie rien, le résultat est une liste vide. */
     suspend fun filterByIngredient(ingredientName: String): DataResult<List<MealSummary>> =
         call {
             api.filterByIngredient(ApiConstants.ingredientParameter(ingredientName))
@@ -40,7 +41,7 @@ class MealRemoteDataSource(
             }
         }
 
-    /** Recette complète. Aucune donnée = recette introuvable, renvoyée comme Success(null) (cas limite 5). */
+    /** Recette complète. Si l'identifiant n'existe pas, renvoie Success(null) : ce n'est pas une erreur. */
     suspend fun lookupMeal(mealId: String): DataResult<Meal?> =
         call { api.lookupMeal(mealId) }.flatMap { response ->
             when (val payload = MealsPayload.from(response)) {
@@ -51,6 +52,7 @@ class MealRemoteDataSource(
             }
         }
 
+    /** Lit un objet JSON dans le type demandé ; null s'il est mal formé, au lieu d'une exception. */
     private inline fun <reified T> decodeOrNull(element: JsonObject): T? =
         runCatching { json.decodeFromJsonElement<T>(element) }.getOrNull()
 
@@ -75,6 +77,7 @@ class MealRemoteDataSource(
             }
         }
 
+    /** Journalise l'échec en débogage et le convertit en erreur du domaine. */
     private fun failure(error: Throwable): DataResult.Failure {
         if (BuildConfig.DEBUG) {
             Log.w(TAG, "TheMealDB call failed: ${error::class.java.simpleName}")
@@ -82,6 +85,7 @@ class MealRemoteDataSource(
         return DataResult.Failure(NetworkErrorMapper.toDomainError(error))
     }
 
+    /** Enchaîne une seconde étape seulement si la première a réussi. */
     private inline fun <T, R> DataResult<T>.flatMap(transform: (T) -> DataResult<R>): DataResult<R> =
         when (this) {
             is DataResult.Success -> transform(value)

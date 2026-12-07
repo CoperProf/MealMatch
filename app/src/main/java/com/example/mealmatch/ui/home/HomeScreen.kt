@@ -64,6 +64,7 @@ import com.example.mealmatch.ui.theme.Spacing
 private const val CHIP_ANIMATION_MILLIS = 200
 private const val COLLAPSED_SHORTCUTS = 8
 
+/** Relie l'écran d'accueil à son ViewModel : lit l'état et transmet les actions. */
 @Composable
 fun HomeRoute(viewModel: HomeViewModel, onFindRecipes: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -77,6 +78,7 @@ fun HomeRoute(viewModel: HomeViewModel, onFindRecipes: () -> Unit) {
     )
 }
 
+/** Écran d'accueil piloté uniquement par son état. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
@@ -104,7 +106,7 @@ fun HomeScreen(
                     .padding(horizontal = Spacing.screenHorizontal, vertical = Spacing.sm),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg)
             ) {
-                // Clavier ouvert : l'accroche et les raccourcis laissent la place à la saisie (phase 3, 8.1).
+                // Clavier ouvert : l'accroche et les raccourcis laissent la place à la saisie.
                 // Le focus est vérifié aussi : au démarrage, Android 7 annonce parfois un clavier absent.
                 var isInputFocused by remember { mutableStateOf(false) }
                 val isTyping = isInputFocused && WindowInsets.isImeVisible
@@ -132,6 +134,7 @@ fun HomeScreen(
     }
 }
 
+/** Accroche affichée en haut de l'accueil. */
 @Composable
 private fun Headline() {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -148,7 +151,7 @@ private fun Headline() {
     }
 }
 
-/** Champ, bouton « Add », retour de saisie et suggestions (phase 3, 5.4). */
+/** Zone de saisie : champ, bouton « Add », message d'aide ou d'erreur et suggestions du catalogue. */
 @Composable
 private fun IngredientInput(
     uiState: HomeUiState,
@@ -221,6 +224,7 @@ private fun IngredientInput(
     }
 }
 
+/** Texte sous le champ : erreur de catalogue, liste pleine, refus de saisie ou aide par défaut. */
 @Composable
 private fun supportingText(uiState: HomeUiState): String {
     val max = SelectedIngredients.MAX_INGREDIENTS
@@ -263,6 +267,7 @@ private fun QuickAdd(shortcuts: List<Ingredient>, onAddIngredient: (Ingredient) 
     }
 }
 
+/** Ingrédients déjà choisis, sous forme de puces qu'un toucher retire. */
 @Composable
 private fun IngredientList(ingredients: List<Ingredient>, onRemove: (Ingredient) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -292,7 +297,7 @@ private fun IngredientList(ingredients: List<Ingredient>, onRemove: (Ingredient)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 ingredients.forEach { ingredient ->
                     key(ingredient.key) {
-                        // Apparition de la puce ajoutée (D-091).
+                        // Animation d'apparition de la puce ajoutée.
                         val visibility = remember { MutableTransitionState(false) }
                         visibility.targetState = true
                         AnimatedVisibility(
@@ -316,6 +321,7 @@ private fun IngredientList(ingredients: List<Ingredient>, onRemove: (Ingredient)
     }
 }
 
+/** Titre de section, annoncé comme titre aux lecteurs d'écran. */
 @Composable
 private fun SectionTitle(text: String) {
     Text(
@@ -325,7 +331,7 @@ private fun SectionTitle(text: String) {
     )
 }
 
-/** Action principale, toujours visible en bas ; grisée avec un texte d'aide sans ingrédient (D-085). */
+/** Action principale, toujours visible en bas ; grisée avec un texte d'aide tant qu'aucun ingrédient n'est saisi. */
 @Composable
 private fun SearchButton(canSearch: Boolean, onClick: () -> Unit) {
     Column(

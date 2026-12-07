@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import com.example.mealmatch.R
 
-/** Puce avec une croix : ingrédient saisi ou filtre actif. Un toucher la retire (phase 3, 5.3). */
+/** Puce avec une croix : ingrédient saisi ou filtre actif. Un toucher la retire. */
 @Composable
 fun RemovableChip(
     label: String,

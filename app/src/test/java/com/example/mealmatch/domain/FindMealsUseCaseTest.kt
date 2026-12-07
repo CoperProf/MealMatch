@@ -17,7 +17,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Faux dépôts écrits à la main, sans bibliothèque de simulation (phase 4, 3.5). */
+/** Faux dépôts écrits à la main, sans bibliothèque de simulation : les réponses sont fixées par chaque test. */
 private class FakeMealRepository(
     private val filters: Map<String, DataResult<List<MealSummary>>>,
     private val meals: Map<String, DataResult<Meal?>>
@@ -50,6 +50,7 @@ private class FakeFavoritesRepository(
     override suspend fun remove(mealId: String): Boolean = true
 }
 
+/** Aperçu de recette minimal pour les tests. */
 private fun summary(id: String) = MealSummary(id = id, name = "Meal $id", thumbnailUrl = null)
 
 class FindMealsUseCaseTest {

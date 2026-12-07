@@ -8,7 +8,11 @@ import com.example.mealmatch.data.local.dao.FavoriteMealDao
 import com.example.mealmatch.data.local.entity.FavoriteMealEntity
 import com.example.mealmatch.data.local.entity.FavoriteMealIngredientEntity
 
-/** Base locale des favoris (phase 7, section 6). Une seule instance, créée par le conteneur. */
+/**
+ * Base de données Room qui contient les favoris.
+ * Une seule instance existe, créée par le conteneur : ouvrir plusieurs fois la même base poserait problème.
+ * Le schéma est exporté dans app/schemas pour pouvoir écrire des migrations plus tard.
+ */
 @Database(
     entities = [
         FavoriteMealEntity::class,
@@ -19,15 +23,18 @@ import com.example.mealmatch.data.local.entity.FavoriteMealIngredientEntity
 )
 abstract class MealMatchDatabase : RoomDatabase() {
 
+    /** Accès aux requêtes sur les favoris ; l'implémentation est générée par Room. */
     abstract fun favoriteMealDao(): FavoriteMealDao
 
     companion object {
+        /** À augmenter à chaque changement de tables, avec une migration. */
         const val VERSION = 1
         const val FILE_NAME = "mealmatch.db"
 
         /**
-         * Politique de migration (Q-080) : effacement accepté en débogage seulement.
-         * En version finale, aucun effacement automatique.
+         * Ouvre la base.
+         * @param allowDestructiveMigration si vrai, une base d'une ancienne version est effacée au lieu
+         * de planter. Utilisé seulement en débogage, pour ne jamais perdre les favoris d'un utilisateur.
          */
         fun create(context: Context, allowDestructiveMigration: Boolean): MealMatchDatabase {
             val builder = Room.databaseBuilder(

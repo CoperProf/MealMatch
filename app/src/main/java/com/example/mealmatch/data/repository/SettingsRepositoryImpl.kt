@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 /**
- * Thème conservé dans DataStore. L'écriture est lancée dans la portée de l'application,
- * pour ne pas être annulée quand l'écran Paramètres se ferme (R-47).
+ * Implémentation des préférences avec DataStore. L'écriture est lancée dans la portée de l'application,
+ * pour qu'elle ne soit pas annulée si l'écran Paramètres se ferme juste après le choix.
  */
 class SettingsRepositoryImpl(
     private val dataStore: SettingsDataStore,

@@ -13,7 +13,10 @@ import com.example.mealmatch.ui.navigation.MealMatchDestination
 import com.example.mealmatch.ui.results.ResultsViewModel
 import com.example.mealmatch.ui.settings.SettingsViewModel
 
-/** Création à la main des ViewModels, à partir du conteneur (D-102). */
+/**
+ * Fabrique de tous les ViewModels de l'application : chaque initializer reçoit ses dépendances
+ * depuis le conteneur de MealMatchApp.
+ */
 val MealMatchViewModelFactory = viewModelFactory {
     initializer {
         HomeViewModel(container.selectedIngredients, container.ingredientCatalog, createSavedStateHandle())
@@ -39,5 +42,6 @@ val MealMatchViewModelFactory = viewModelFactory {
     initializer { SettingsViewModel(container.settingsRepository) }
 }
 
+/** Raccourci pour retrouver le conteneur depuis l'application qui crée le ViewModel. */
 private val CreationExtras.container: AppContainer
     get() = (this[APPLICATION_KEY] as MealMatchApp).container

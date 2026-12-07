@@ -10,12 +10,16 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.net.ssl.SSLException
 
-/** Traduit une défaillance technique en erreur du domaine (phase 6, 7.1). */
+/** Traduit les exceptions réseau et de lecture en erreurs du domaine, que l'interface sait afficher. */
 object NetworkErrorMapper {
 
     private const val HTTP_TOO_MANY_REQUESTS = 429
     private const val HTTP_SERVER_ERROR_START = 500
 
+    /**
+     * Pas de réseau ou serveur injoignable : NO_CONNECTION. Délai dépassé, erreur HTTP ou réponse
+     * illisible : SERVICE (le service répond mal). Tout le reste : UNKNOWN.
+     */
     fun toDomainError(error: Throwable): DomainError = when (error) {
         is UnknownHostException,
         is ConnectException,
@@ -29,7 +33,10 @@ object NetworkErrorMapper {
         else -> DomainError.UNKNOWN
     }
 
-    /** Une seule nouvelle tentative, uniquement pour les erreurs temporaires (phase 6, 7.2). */
+    /**
+     * Indique si l'erreur peut disparaître en réessayant : coupure réseau, délai dépassé,
+     * trop de requêtes (429) ou erreur du serveur (5xx). Une erreur de certificat ne se répare pas seule.
+     */
     fun isRetryable(error: Throwable): Boolean = when (error) {
         is SSLException -> false
         is UnknownHostException,

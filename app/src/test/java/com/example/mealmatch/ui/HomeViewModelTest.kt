@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Transitions de l'Accueil (phase 8, 3.3). */
+/** Transitions de l'accueil : catalogue, saisie, suggestions et retours d'erreur. */
 class HomeViewModelTest {
 
     @get:Rule

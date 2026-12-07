@@ -10,7 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Exemples de la phase 5, section 5.3, et règles RM-06 à RM-13. */
+/** Calcul du score : ingrédients de base ignorés, doublons fusionnés, arrondi et niveaux. */
 class ScoreCalculatorTest {
 
     @Test

@@ -10,8 +10,9 @@ import com.example.mealmatch.domain.repository.MealRepository
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Recettes : source en ligne avec deux caches mémoire pour la session (phase 6, 2.6),
- * et repli sur les favoris pour ouvrir un Détail sans connexion (phase 7, 8.5).
+ * Implémentation des recettes : interroge TheMealDB et garde les réponses en mémoire pendant la session,
+ * pour ne pas refaire les mêmes appels. Une recette en favori s'ouvre aussi sans connexion,
+ * car elle est d'abord cherchée dans la base locale.
  */
 class MealRepositoryImpl(
     private val remote: MealRemoteDataSource,
@@ -24,6 +25,7 @@ class MealRepositoryImpl(
     /** Recettes complètes déjà chargées, par identifiant. */
     private val mealCache = ConcurrentHashMap<String, Meal>()
 
+    /** Résultat du cache s'il existe, sinon appel en ligne ; seuls les succès sont mis en cache. */
     override suspend fun findMealsByIngredient(ingredientName: String): DataResult<List<MealSummary>> {
         val cacheKey = ingredientName.trim().lowercase()
         filterCache[cacheKey]?.let { return DataResult.Success(it) }
@@ -33,6 +35,7 @@ class MealRepositoryImpl(
         return result
     }
 
+    /** Cherche la recette dans l'ordre : cache mémoire, favoris, puis TheMealDB. */
     override suspend fun getMeal(mealId: String): DataResult<Meal?> {
         // 1. Cache mémoire de la session.
         mealCache[mealId]?.let { return DataResult.Success(it) }

@@ -27,8 +27,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Résultats : la recherche vit ici. Elle est lancée une seule fois (RE-07), conservée quand on ouvre
- * un Détail, et annulée quand l'écran quitte la pile (RE-08).
+ * ViewModel des Résultats : la recherche vit ici. Elle est lancée une seule fois, conservée quand on ouvre
+ * un Détail, et annulée quand l'écran quitte la pile.
  */
 class ResultsViewModel(
     private val findMeals: FindMealsUseCase,
@@ -37,10 +37,18 @@ class ResultsViewModel(
     private val ingredientCatalog: Deferred<IngredientCatalog>
 ) : ViewModel() {
 
+    /** Avancement de la recherche, avant l'application des filtres. */
     private sealed interface SearchState {
+        /** Liste d'ingrédients vide : rien à chercher. */
         data object NoIngredients : SearchState
+
+        /** Recherche en cours ; isLong passe à vrai après une longue attente. */
         data class Running(val ingredientCount: Int, val isLong: Boolean = false) : SearchState
+
+        /** Recherche terminée, avec la liste utilisée pour la lancer. */
         data class Done(val searched: List<Ingredient>, val result: MealSearchResult) : SearchState
+
+        /** Recherche impossible (erreur du service ou inconnue). */
         data object Failed : SearchState
     }
 
@@ -72,6 +80,7 @@ class ResultsViewModel(
         initialValue = ResultsUiState.Loading(selectedIngredients.items.value.size)
     )
 
+    /** Construit l'état affiché à partir des résultats, des filtres et des favoris. */
     private fun doneState(
         search: SearchState.Done,
         filter: ResultsFilter,
@@ -106,6 +115,7 @@ class ResultsViewModel(
         startSearch()
     }
 
+    /** Lance la recherche avec la liste actuelle ; signale une attente longue après LONG_SEARCH_MILLIS. */
     private fun startSearch() {
         searchJob?.cancel()
         val searched = selectedIngredients.items.value
@@ -128,20 +138,24 @@ class ResultsViewModel(
         }
     }
 
-    // Filtres : calcul local, jamais d'appel réseau (RE-11).
+    // Filtres : appliqués sur les résultats en mémoire, sans nouvel appel réseau.
 
+    /** Filtre par catégorie ; null retire le filtre. */
     fun onCategoryChange(category: String?) = changeFilter { it.copy(category = category) }
 
+    /** Filtre par score minimum ; null retire le filtre. */
     fun onMinScoreChange(minScore: Int?) = changeFilter { it.copy(minScore = minScore) }
 
+    /** Retire tous les filtres. */
     fun onResetFilters() = changeFilter { ResultsFilter() }
 
+    /** Applique un changement de filtre et ferme le message en cours. */
     private fun changeFilter(transform: (ResultsFilter) -> ResultsFilter) {
         message.value = null
         filter.update(transform)
     }
 
-    /** Cœur d'une carte : ajout ou retrait immédiat (B-07, RE-12). */
+    /** Cœur d'une carte : ajout ou retrait immédiat, avec « Undo » après un retrait. */
     fun onToggleFavorite(meal: Meal) {
         viewModelScope.launch {
             val isFavorite = meal.id in favoritesRepository.observeFavoriteIds().first()
@@ -149,11 +163,12 @@ class ResultsViewModel(
         }
     }
 
-    /** « Undo » : remet le favori avec sa date d'origine, donc à la même place dans la liste (Q-087). */
+    /** « Undo » : remet le favori avec sa date d'origine, donc à la même place dans la liste. */
     fun onUndoRemoval(favorite: FavoriteMeal) {
         viewModelScope.launch { message.value = add(favorite.meal, favorite.savedAt) }
     }
 
+    /** Appelé par l'écran une fois le message affiché. */
     fun onMessageShown() {
         message.value = null
     }

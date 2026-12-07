@@ -68,6 +68,7 @@ data class ResultsActions(
     val onMessageShown: () -> Unit
 )
 
+/** Relie l'écran Résultats à son ViewModel : lit l'état et transmet les actions. */
 @Composable
 fun ResultsRoute(
     viewModel: ResultsViewModel,
@@ -93,6 +94,7 @@ fun ResultsRoute(
     )
 }
 
+/** Écran Résultats piloté uniquement par son état : un contenu par état. */
 @Composable
 fun ResultsScreen(uiState: ResultsUiState, actions: ResultsActions) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -125,6 +127,7 @@ fun ResultsScreen(uiState: ResultsUiState, actions: ResultsActions) {
     }
 }
 
+/** Recherche en cours : cartes grisées, puis un bouton « Cancel » si l'attente est longue. */
 @Composable
 private fun LoadingContent(state: ResultsUiState.Loading, onCancel: () -> Unit, modifier: Modifier) {
     Column(
@@ -146,6 +149,7 @@ private fun LoadingContent(state: ResultsUiState.Loading, onCancel: () -> Unit, 
     }
 }
 
+/** Aucun résultat : message et actions adaptés à la raison. */
 @Composable
 private fun EmptyContent(reason: EmptyReason, actions: ResultsActions, modifier: Modifier) {
     val edit = StateAction(stringResource(R.string.action_edit_ingredients), actions.onBack)
@@ -178,6 +182,7 @@ private fun EmptyContent(reason: EmptyReason, actions: ResultsActions, modifier:
     }
 }
 
+/** Liste paresseuse (LazyColumn) des recettes triées par score. */
 @Composable
 private fun SuccessContent(state: ResultsUiState.Success, actions: ResultsActions, modifier: Modifier) {
     LazyColumn(
@@ -198,7 +203,7 @@ private fun SuccessContent(state: ResultsUiState.Success, actions: ResultsAction
     }
 }
 
-/** Rappel de la recherche, bannières, compteur et filtres (phase 3, 7.2). */
+/** En-tête de la liste : ingrédients cherchés, bannières d'information, nombre de résultats et filtres. */
 @Composable
 private fun Header(state: ResultsUiState.Success, actions: ResultsActions) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -234,6 +239,7 @@ private fun Header(state: ResultsUiState.Success, actions: ResultsActions) {
     }
 }
 
+/** Filtres par catégorie et score minimum ; les filtres actifs apparaissent en puces. */
 @Composable
 private fun Filters(state: ResultsUiState.Success, actions: ResultsActions) {
     val any = stringResource(R.string.filter_any)
@@ -269,6 +275,7 @@ private fun Filters(state: ResultsUiState.Success, actions: ResultsActions) {
     }
 }
 
+/** Filtre actif, retiré d'un toucher. */
 @Composable
 private fun ActiveFilter(label: String, onRemove: () -> Unit) {
     RemovableChip(
@@ -278,7 +285,7 @@ private fun ActiveFilter(label: String, onRemove: () -> Unit) {
     )
 }
 
-/** Puce qui ouvre un menu. « Ouvert ou non » est purement visuel : rememberSaveable (Q-086). */
+/** Puce qui ouvre un menu. L'ouverture du menu est gardée avec rememberSaveable (rotation). */
 @Composable
 private fun <T> FilterMenu(
     label: String,

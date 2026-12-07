@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Accueil : saisie des ingrédients. Le texte en cours de saisie vit ici (B-02) et survit
+ * ViewModel de l'accueil : saisie et validation des ingrédients. Le texte en cours de saisie vit ici et survit
  * à la mort du processus grâce au SavedStateHandle.
  */
 class HomeViewModel(
@@ -56,6 +56,7 @@ class HomeViewModel(
         }
     }
 
+    /** Nouveau texte dans le champ : efface l'ancien message d'erreur et met à jour les suggestions. */
     fun onInputChange(text: String) {
         savedStateHandle[KEY_INPUT] = text
         _uiState.update { it.copy(input = text, suggestions = catalog.suggest(text), feedback = null) }
@@ -77,11 +78,13 @@ class HomeViewModel(
         onResult(selectedIngredients.add(ingredient), ingredient.name)
     }
 
+    /** Retire un ingrédient de la liste partagée. */
     fun onRemoveIngredient(ingredient: Ingredient) {
         selectedIngredients.remove(ingredient)
         _uiState.update { it.copy(feedback = null) }
     }
 
+    /** Après un ajout réussi le champ est vidé ; sinon, la raison du refus est affichée. */
     private fun onResult(result: AddIngredientResult, name: String) {
         when (result) {
             is AddIngredientResult.Added -> onInputChange("")
@@ -91,6 +94,7 @@ class HomeViewModel(
         }
     }
 
+    /** Affiche la raison d'un refus sous le champ. */
     private fun showFeedback(feedback: InputFeedback) {
         _uiState.update { it.copy(feedback = feedback, suggestions = emptyList()) }
     }

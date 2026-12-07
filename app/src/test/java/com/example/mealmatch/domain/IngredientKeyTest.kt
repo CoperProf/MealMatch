@@ -6,7 +6,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Exemples de la phase 6, section 4.7, avec le format de la décision B-10 (sans espace). */
+/** Calcul de la clé de correspondance d'un nom d'ingrédient (casse, accents, espaces, pluriels). */
 class IngredientKeyTest {
 
     @Test

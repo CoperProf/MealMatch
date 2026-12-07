@@ -24,14 +24,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 
 /**
- * Assemblage à la main de toutes les dépendances (D-102), créé une seule fois à l'ouverture.
- * Une seule instance de la base et de DataStore pour toute l'application (R-53).
+ * Conteneur de dépendances écrit à la main (sans bibliothèque d'injection), créé une seule fois par
+ * MealMatchApp. Il construit chaque objet au premier usage (by lazy) et garantit une seule instance
+ * de la base et de DataStore pour toute l'application.
  */
 class AppContainer(context: Context) {
 
     private val appContext: Context = context.applicationContext
 
-    /** Portée liée à la vie de l'application, jamais à celle d'un écran (R-47). */
+    /** Portée de coroutines qui vit aussi longtemps que l'application, pour les travaux qui doivent survivre aux écrans. */
     val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val remoteDataSource: MealRemoteDataSource by lazy {
@@ -53,6 +54,7 @@ class AppContainer(context: Context) {
         IngredientCatalogDataSource(appContext, NetworkModule.json)
     }
 
+    /** Dépôts exposés aux ViewModels, sous forme d'interfaces du domaine. */
     val mealRepository: MealRepository by lazy {
         MealRepositoryImpl(remoteDataSource, database.favoriteMealDao())
     }
@@ -65,12 +67,13 @@ class AppContainer(context: Context) {
         SettingsRepositoryImpl(settingsDataStore, applicationScope)
     }
 
-    /** Liste d'ingrédients de la session (D-100). */
+    /** Ingrédients choisis par l'utilisateur, partagés entre les écrans et gardés pendant la session. */
     val selectedIngredients: SelectedIngredients = SelectedIngredients()
 
     /** Catalogue lu une seule fois depuis le fichier local, au premier besoin. */
     val ingredientCatalog: Deferred<IngredientCatalog> =
         applicationScope.async(start = CoroutineStart.LAZY) { catalogDataSource.load() }
 
+    /** Recherche des recettes et calcul des scores. */
     val findMealsUseCase: FindMealsUseCase by lazy { FindMealsUseCase(mealRepository, favoritesRepository) }
 }

@@ -1,8 +1,9 @@
 package com.example.mealmatch.domain.model
 
 /**
- * Les trois erreurs simples du domaine (phase 4, 4.3) : aucun détail technique ne remonte à l'écran.
- * Une recette introuvable n'est pas une erreur : c'est un succès sans valeur (DataResult.Success(null)).
+ * Erreurs que la couche data peut renvoyer, réduites à trois cas que l'écran sait expliquer.
+ * Les exceptions techniques (réseau, JSON...) sont traduites avant d'arriver ici.
+ * Une recette introuvable n'est pas une erreur : elle est renvoyée comme DataResult.Success(null).
  */
 enum class DomainError {
     NO_CONNECTION,
@@ -10,7 +11,10 @@ enum class DomainError {
     UNKNOWN
 }
 
-/** Résultat d'une opération qui peut échouer. */
+/**
+ * Résultat d'une opération qui peut échouer : soit une valeur, soit une erreur du domaine.
+ * Évite de faire remonter des exceptions jusqu'aux écrans.
+ */
 sealed interface DataResult<out T> {
     data class Success<T>(val value: T) : DataResult<T>
     data class Failure(val error: DomainError) : DataResult<Nothing>

@@ -19,7 +19,7 @@ import com.example.mealmatch.R
 
 private const val HEART_ANIMATION_MILLIS = 250
 
-/** Cœur vide ou plein, avec un petit rebond quand l'état change (D-091). */
+/** Cœur vide ou plein, avec un petit rebond quand l'état change. L'état est annoncé aux lecteurs d'écran. */
 @Composable
 fun FavoriteButton(
     isFavorite: Boolean,

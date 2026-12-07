@@ -3,8 +3,8 @@ package com.example.mealmatch.domain.model
 import com.example.mealmatch.domain.IngredientKey
 
 /**
- * Un ingrédient du catalogue et toutes ses variantes de même clé
- * (par exemple « Chicken Breast » et « Chicken Breasts »).
+ * Un ingrédient du catalogue avec toutes les écritures qui ont la même clé.
+ * Exemple : l'ingrédient « Chicken Breast » regroupe « Chicken Breast » et « Chicken Breasts ».
  */
 data class IngredientGroup(
     val ingredient: Ingredient,
@@ -12,11 +12,15 @@ data class IngredientGroup(
 )
 
 /**
- * Catalogue des ingrédients connus, chargé depuis un fichier local en anglais (D-099).
- * Les noms sont regroupés par clé : un groupe = un ingrédient pour l'application (Q-068).
+ * Liste des ingrédients connus de TheMealDB, lue depuis un fichier fourni avec l'application.
+ *
+ * Elle sert à refuser les ingrédients inconnus, à proposer des suggestions pendant la frappe
+ * et à savoir quelles écritures envoyer à l'API. Les noms sont regroupés par clé :
+ * pour l'application, un groupe correspond à un seul ingrédient.
  */
 class IngredientCatalog(names: List<String>) {
 
+    /** Groupes triés par ordre alphabétique ; le nom affiché est la première écriture par ordre alphabétique. */
     val groups: List<IngredientGroup> = names
         .map { it.trim() }
         .filter { it.isNotEmpty() }
@@ -31,19 +35,28 @@ class IngredientCatalog(names: List<String>) {
     private val groupsByKey: Map<String, IngredientGroup> =
         groups.associateBy { it.ingredient.key }
 
+    /** Nombre d'ingrédients distincts (après regroupement). */
     val size: Int
         get() = groups.size
 
+    /** Vrai si le fichier n'a pas pu être lu. */
     fun isEmpty(): Boolean = groups.isEmpty()
 
-    /** Ingrédient reconnu pour un texte saisi, ou null s'il est inconnu (D-079). */
+    /** Groupe qui correspond à un texte saisi, ou null si l'ingrédient est inconnu. */
     fun find(input: String): IngredientGroup? = groupsByKey[IngredientKey.of(input)]
 
-    /** Noms à envoyer à la source pour un ingrédient : un appel par variante (phase 6, 4.8). */
+    /**
+     * Écritures à envoyer à l'API pour un ingrédient.
+     * Le filtre de TheMealDB compare le nom exact : « Chicken Breast » et « Chicken Breasts » donnent
+     * des recettes différentes, il faut donc interroger chaque écriture.
+     */
     fun variantsOf(ingredient: Ingredient): List<String> =
         groupsByKey[ingredient.key]?.variants ?: listOf(ingredient.name)
 
-    /** Suggestions pendant la saisie (D-086) : d'abord les noms qui commencent par le texte. */
+    /**
+     * Suggestions pendant la frappe : d'abord les ingrédients qui commencent par le texte,
+     * puis ceux qui le contiennent ailleurs.
+     */
     fun suggest(input: String, limit: Int = DEFAULT_SUGGESTIONS): List<Ingredient> {
         val query = IngredientKey.of(input)
         if (query.isEmpty()) return emptyList()
@@ -55,7 +68,9 @@ class IngredientCatalog(names: List<String>) {
     }
 
     companion object {
+        /** Nombre de suggestions affichées sous le champ. */
         const val DEFAULT_SUGGESTIONS = 6
+        /** Catalogue vide, utilisé quand le fichier ne peut pas être lu. */
         val EMPTY = IngredientCatalog(emptyList())
     }
 }

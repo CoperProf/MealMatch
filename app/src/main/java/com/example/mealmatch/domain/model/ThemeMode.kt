@@ -1,17 +1,21 @@
 package com.example.mealmatch.domain.model
 
 /**
- * Thème choisi dans Settings. Décision de l'équipe (B-08) : seulement clair et sombre,
- * sans mode « System » ; le thème clair est imposé par défaut.
+ * Thème choisi dans Settings : clair ou sombre.
+ * Le thème clair s'applique tant que l'utilisateur n'a rien choisi.
  */
 enum class ThemeMode {
     LIGHT,
     DARK;
 
     companion object {
+        /** Thème utilisé avant tout choix de l'utilisateur. */
         val DEFAULT = LIGHT
 
-        /** Valeur absente, inconnue ou ancienne (« SYSTEM ») : thème par défaut (phase 7, 7.2). */
+        /**
+         * Relit la valeur enregistrée. Une valeur absente, inconnue ou d'une ancienne version
+         * (« SYSTEM ») donne le thème par défaut, sans planter.
+         */
         fun fromStorage(value: String?): ThemeMode =
             entries.firstOrNull { it.name == value } ?: DEFAULT
     }

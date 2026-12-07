@@ -78,6 +78,7 @@ class FakeFavorites(
     }
 }
 
+/** Préférences en mémoire, avec un vrai flux. */
 class FakeSettings : SettingsRepository {
     override val settings = MutableStateFlow(UserSettings())
 

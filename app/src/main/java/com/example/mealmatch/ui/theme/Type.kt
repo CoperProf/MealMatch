@@ -6,10 +6,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Typographie de la phase 3 : police du système (Roboto sur Android 7.0), échelle Material 3.
+// Typographie : police du système (Roboto sur Android 7.0), échelle Material 3.
 
 val Typography = Typography(
-    // H1 : titre de recette sur le Détail, accroche de l'Accueil (Bold, ajustement de la phase 3).
+    // H1 : titre de recette sur le Détail, accroche de l'Accueil (en gras).
     headlineMedium = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,

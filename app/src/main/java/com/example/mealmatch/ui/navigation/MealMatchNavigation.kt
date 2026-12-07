@@ -33,7 +33,10 @@ import com.example.mealmatch.ui.home.HomeRoute
 import com.example.mealmatch.ui.results.ResultsRoute
 import com.example.mealmatch.ui.settings.SettingsRoute
 
-/** Graphe de navigation et barre inférieure (phase 4, 3.4). Aucun ViewModel ne connaît la navigation. */
+/**
+ * Graphe de navigation et barre inférieure. Les écrans reçoivent des fonctions de navigation en
+ * paramètres : aucun ViewModel ne connaît la navigation.
+ */
 @Composable
 fun MealMatchNavigation() {
     val navController = rememberNavController()
@@ -93,7 +96,7 @@ fun MealMatchNavigation() {
             ) {
                 DetailRoute(
                     viewModel = viewModel(factory = MealMatchViewModelFactory),
-                    // Retour vers l'écran d'origine (D-084).
+                    // Retour vers l'écran d'origine (Résultats ou Favoris).
                     onBack = { navController.popBackStack() },
                     onGoHome = navController::backToHome
                 )
@@ -102,6 +105,7 @@ fun MealMatchNavigation() {
     }
 }
 
+/** Ouvre le Détail d'une recette ; un double toucher n'empile pas deux fois le même écran. */
 private fun NavController.openMeal(mealId: String) {
     navigate(MealMatchDestination.detail(mealId)) { launchSingleTop = true }
 }
@@ -125,6 +129,7 @@ private fun NavController.openTab(tab: String, currentRoute: String) {
     }
 }
 
+/** Les trois onglets de la barre inférieure. */
 private enum class BottomTab(
     val route: String,
     @param:StringRes val labelRes: Int,
@@ -135,9 +140,10 @@ private enum class BottomTab(
     SETTINGS(MealMatchDestination.SETTINGS, R.string.tab_settings, R.drawable.ic_settings)
 }
 
+/** Barre inférieure ; l'onglet sélectionné suit l'écran affiché. */
 @Composable
 private fun BottomBar(currentRoute: String, onTabClick: (String) -> Unit) {
-    // Résultats fait partie de l'onglet Home (phase 3, 5.6).
+    // Résultats fait partie de l'onglet Home : cet onglet reste sélectionné.
     val activeRoute = if (currentRoute == MealMatchDestination.RESULTS) MealMatchDestination.HOME else currentRoute
     NavigationBar {
         BottomTab.entries.forEach { tab ->

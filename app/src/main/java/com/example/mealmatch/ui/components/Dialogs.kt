@@ -11,7 +11,7 @@ import androidx.compose.ui.res.stringResource
 import com.example.mealmatch.R
 import com.example.mealmatch.ui.theme.Spacing
 
-/** Confirmation de retrait d'un favori, sur Détail et Favoris (D-081). */
+/** Demande de confirmation avant de retirer un favori, utilisée par Détail et Favoris. */
 @Composable
 fun RemoveFavoriteDialog(mealName: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
@@ -31,7 +31,7 @@ fun RemoveFavoriteDialog(mealName: String, onConfirm: () -> Unit, onDismiss: () 
     )
 }
 
-/** Aide « How is the score calculated? » (D-080). */
+/** Fenêtre d'aide qui explique comment le score de compatibilité est calculé. */
 @Composable
 fun ScoreHelpDialog(onDismiss: () -> Unit) {
     AlertDialog(

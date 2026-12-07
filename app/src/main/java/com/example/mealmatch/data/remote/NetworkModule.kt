@@ -16,7 +16,10 @@ object NetworkModule {
 
     private const val LOG_TAG = "TheMealDB"
 
-    /** Lecture tolérante : champs inconnus ignorés, tout facultatif (phase 6, 3.1). */
+    /**
+     * Lecteur JSON tolérant : les champs inconnus sont ignorés et les valeurs absentes ou invalides
+     * prennent la valeur par défaut. Une réponse un peu différente ne fait donc pas échouer la lecture.
+     */
     val json: Json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
@@ -24,6 +27,10 @@ object NetworkModule {
         isLenient = true
     }
 
+    /**
+     * Client HTTP avec des délais d'attente et 4 requêtes simultanées au plus.
+     * Les nouvelles tentatives automatiques d'OkHttp sont coupées : MealRemoteDataSource gère la sienne.
+     */
     fun createOkHttpClient(): OkHttpClient {
         val dispatcher = Dispatcher().apply {
             maxRequestsPerHost = ApiConstants.MAX_PARALLEL_REQUESTS
@@ -35,7 +42,7 @@ object NetworkModule {
             .retryOnConnectionFailure(false)
 
         if (BuildConfig.DEBUG) {
-            // Journal de développement seulement, adresse écrite sans la clé (phase 6, 7.4).
+            // Journal des appels en débogage seulement ; la clé d'API est masquée dans les adresses.
             val logger = HttpLoggingInterceptor { message ->
                 Log.d(LOG_TAG, message.replace(ApiConstants.BASE_URL, ApiConstants.LOGGED_BASE_URL))
             }.apply { level = HttpLoggingInterceptor.Level.BASIC }
@@ -44,6 +51,7 @@ object NetworkModule {
         return builder.build()
     }
 
+    /** Service Retrofit qui convertit les réponses avec kotlinx.serialization. */
     fun createMealApi(client: OkHttpClient): MealApi =
         Retrofit.Builder()
             .baseUrl(ApiConstants.BASE_URL)

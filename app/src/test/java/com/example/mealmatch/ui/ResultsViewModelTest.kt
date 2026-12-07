@@ -27,7 +27,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Transitions de Résultats (phase 8, 4.3). */
+/** Transitions de Résultats : recherche, filtres, hors connexion, favoris et « Undo ». */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ResultsViewModelTest {
 

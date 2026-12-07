@@ -2,7 +2,8 @@ package com.example.mealmatch.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Palette de la phase 3 (D-103), définie à la main, sans couleurs dynamiques (D-065).
+// Palette de l'application, définie à la main. Les couleurs dynamiques d'Android 12 ne sont pas
+// utilisées, pour garder la même identité visuelle sur tous les téléphones.
 
 // Thème clair
 val LightPrimary = Color(0xFFA04600)

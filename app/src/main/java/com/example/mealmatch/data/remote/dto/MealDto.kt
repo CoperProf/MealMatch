@@ -4,8 +4,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Une recette complète renvoyée par le détail (phase 6, 3.3).
- * Les champs inutilisés (étiquettes, vidéo, source...) sont ignorés à la lecture.
+ * Recette complète telle que TheMealDB l'envoie (lookup.php). Tous les champs sont facultatifs,
+ * car l'API en omet parfois. Les ingrédients ne sont pas une liste mais 20 champs numérotés,
+ * d'où les 20 paires strIngredientN / strMeasureN. Les champs inutilisés (vidéo, source...) sont ignorés.
  */
 @Serializable
 data class MealDto(
@@ -57,7 +58,7 @@ data class MealDto(
     val strMeasure19: String? = null,
     val strMeasure20: String? = null
 ) {
-    /** Les 20 emplacements, dans l'ordre, nom et quantité de même numéro (phase 6, 4.3). */
+    /** Les 20 emplacements dans l'ordre, chacun avec son nom et sa quantité (souvent vides). */
     fun ingredientSlots(): List<Pair<String?, String?>> = listOf(
         strIngredient1 to strMeasure1,
         strIngredient2 to strMeasure2,

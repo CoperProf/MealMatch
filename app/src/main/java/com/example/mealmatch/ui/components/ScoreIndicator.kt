@@ -32,7 +32,7 @@ import com.example.mealmatch.domain.model.ScoreLevel
 import com.example.mealmatch.ui.theme.MealMatchTheme
 import com.example.mealmatch.ui.theme.Spacing
 
-/** Apparence d'un niveau de score (phase 3, 2.3). Jamais de rouge : un score bas n'est pas une erreur. */
+/** Couleurs, icône et libellé d'un niveau de score. Jamais de rouge : un score bas n'est pas une erreur. */
 private data class ScoreStyle(
     @param:StringRes val labelRes: Int,
     @param:DrawableRes val iconRes: Int,
@@ -42,6 +42,7 @@ private data class ScoreStyle(
     val outlined: Boolean = false
 )
 
+/** Apparence correspondant au niveau ; null (score indisponible) donne un style neutre. */
 @Composable
 private fun styleOf(level: ScoreLevel?): ScoreStyle {
     val colors = MaterialTheme.colorScheme
@@ -134,6 +135,7 @@ private fun ScoreBar(score: MatchScore, color: Color, height: Dp) {
     )
 }
 
+/** Libellé du niveau, précédé de son icône : le sens ne repose pas uniquement sur la couleur. */
 @Composable
 private fun ScoreLabel(style: ScoreStyle) {
     Surface(

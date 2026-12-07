@@ -32,6 +32,7 @@ import com.example.mealmatch.ui.components.UserMessage
 import com.example.mealmatch.ui.components.UserMessageEffect
 import com.example.mealmatch.ui.theme.Spacing
 
+/** Relie l'écran Favoris à son ViewModel : lit l'état et transmet les actions. */
 @Composable
 fun FavoritesRoute(
     viewModel: FavoritesViewModel,
@@ -52,6 +53,7 @@ fun FavoritesRoute(
     )
 }
 
+/** Écran Favoris piloté uniquement par son état. */
 @Composable
 fun FavoritesScreen(
     uiState: FavoritesUiState,
@@ -93,6 +95,7 @@ fun FavoritesScreen(
     }
 }
 
+/** Liste paresseuse (LazyColumn) des favoris ; seules les cartes visibles sont composées. */
 @Composable
 private fun FavoritesList(
     favorites: List<FavoriteMeal>,

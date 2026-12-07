@@ -10,14 +10,15 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 /**
- * Lit le catalogue d'ingrédients fourni avec l'application (D-099), produit une fois par l'équipe
- * à partir de list.php?i=list. Fonctionne sans connexion ; aucun appel réseau pour la saisie.
+ * Lit le catalogue d'ingrédients fourni dans les assets de l'application (copie de list.php?i=list).
+ * Il sert à proposer des noms pendant la saisie et fonctionne sans connexion.
  */
 class IngredientCatalogDataSource(
     private val context: Context,
     private val json: Json
 ) {
 
+    /** Lit le fichier sur un fil d'entrée/sortie ; renvoie un catalogue vide s'il est illisible. */
     suspend fun load(): IngredientCatalog = withContext(Dispatchers.IO) {
         try {
             val text = context.applicationContext.assets.open(FILE_NAME)

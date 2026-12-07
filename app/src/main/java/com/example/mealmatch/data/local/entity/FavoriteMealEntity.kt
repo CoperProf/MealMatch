@@ -4,7 +4,10 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/** Table favorite_meal : une ligne par recette favorite (phase 7, 2.2). */
+/**
+ * Table favorite_meal : une ligne par recette favorite.
+ * Les ingrédients sont dans une table à part, car une recette en a un nombre variable.
+ */
 @Entity(tableName = "favorite_meal")
 data class FavoriteMealEntity(
     @PrimaryKey
@@ -18,9 +21,10 @@ data class FavoriteMealEntity(
     val origin: String?,
     @ColumnInfo(name = "instructions", defaultValue = "")
     val instructions: String,
-    /** Adresse d'origine de l'image, sans suffixe de taille (D-067). */
+    /** Adresse de l'image sans suffixe de taille : la taille est choisie à l'affichage. */
     @ColumnInfo(name = "thumbnail_url")
     val thumbnailUrl: String?,
+    /** Date d'ajout en millisecondes, pour trier du plus récent au plus ancien. */
     @ColumnInfo(name = "saved_at")
     val savedAt: Long
 )

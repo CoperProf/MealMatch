@@ -9,6 +9,8 @@ import com.example.mealmatch.domain.model.MealSummary
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
+// Conversions des réponses de TheMealDB vers les modèles du domaine.
+
 private val whitespace = Regex("\\s+")
 private val windowsLineBreaks = Regex("\\r\\n?")
 
@@ -16,10 +18,11 @@ private val windowsLineBreaks = Regex("\\r\\n?")
 private fun String?.cleanOrNull(): String? =
     this?.replace(whitespace, " ")?.trim()?.takeIf { it.isNotEmpty() }
 
+/** Identifiant en texte, qu'il soit reçu en texte ou en nombre ; null s'il est absent ou vide. */
 private fun JsonPrimitive?.idOrNull(): String? =
     this?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
 
-/** Filtre vers MealSummary (phase 6, 4.1). Élément écarté si l'identifiant ou le nom manque. */
+/** Convertit un aperçu de recette. Renvoie null si l'identifiant ou le nom manque : l'élément est ignoré. */
 fun MealSummaryDto.toDomain(): MealSummary? {
     val id = idMeal.idOrNull() ?: return null
     val name = strMeal.cleanOrNull() ?: return null
@@ -30,7 +33,10 @@ fun MealSummaryDto.toDomain(): MealSummary? {
     )
 }
 
-/** Détail vers Meal (phase 6, 4.2). Recette écartée si l'identifiant ou le nom manque. */
+/**
+ * Convertit une recette complète. Renvoie null si l'identifiant ou le nom manque.
+ * L'origine prend le pays s'il est donné, sinon la région (strArea).
+ */
 fun MealDto.toDomain(): Meal? {
     val id = idMeal.idOrNull() ?: return null
     val name = strMeal.cleanOrNull() ?: return null
@@ -45,14 +51,15 @@ fun MealDto.toDomain(): Meal? {
     )
 }
 
-/** Sauts de ligne normalisés, texte jamais réécrit (phase 6, 4.5). */
+/** Instructions avec des sauts de ligne uniformes ; le texte lui-même n'est pas modifié. */
 private fun String?.normalizeInstructions(): String =
     this?.replace(windowsLineBreaks, "\n")?.trim().orEmpty()
 
 /**
- * Lignes d'ingrédients (phase 6, 4.3) : les 20 emplacements sont parcourus sans s'arrêter
- * au premier vide, une ligne sans nom est ignorée (RM-03), la quantité est gardée telle quelle,
- * l'ordre d'origine est conservé et les doublons restent (dédoublonnage au calcul du score).
+ * Construit la liste des ingrédients à partir des 20 emplacements.
+ * Tous les emplacements sont parcourus, même après un vide (l'API laisse parfois des trous).
+ * Un emplacement sans nom est ignoré, la quantité est gardée telle quelle et l'ordre est conservé.
+ * Les doublons restent ici : ils sont fusionnés seulement au calcul du score.
  */
 private fun MealDto.toIngredientLines(): List<MealIngredient> =
     ingredientSlots()
