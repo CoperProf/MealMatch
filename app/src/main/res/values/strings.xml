@@ -29,8 +29,8 @@
     <string name="input_error_unknown">We don\'t know “%1$s”. Check the spelling or try another word.</string>
     <string name="input_error_duplicate">%1$s is already in your list.</string>
     <string name="input_error_limit">You\'ve reached the limit of %1$d ingredients.</string>
-    <string name="input_error_format">Lorem ipsum dolor sit amet, sed do eiusmod.</string>
-    <string name="catalog_error">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</string>
+    <string name="input_error_format">Please use letters only, for example “Tomato”.</string>
+    <string name="catalog_error">We couldn\'t load the ingredient list. Please restart the app.</string>
 
     <!-- Résultats -->
     <string name="results_title">Recipes</string>
@@ -57,8 +57,8 @@
     <string name="results_empty">No recipe matches your ingredients. Try removing an ingredient or adding different ones.</string>
     <string name="results_empty_filters">No recipe matches these filters.</string>
     <string name="results_list_changed">Your list has changed.</string>
-    <string name="results_partial">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</string>
-    <string name="results_offline">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</string>
+    <string name="results_partial">Some recipes couldn\'t be loaded. Results may be incomplete.</string>
+    <string name="results_offline">You\'re offline. Showing only your favorites that match your ingredients.</string>
     <string name="action_try_again">Try again</string>
     <string name="action_edit_ingredients">Edit ingredients</string>
     <string name="action_view_favorites">View favorites</string>
